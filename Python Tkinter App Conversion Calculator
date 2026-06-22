@@ -1,0 +1,123 @@
+Python Tkinter App:
+from tkinter import *
+
+root = Tk() #root variable for tkinter
+root.title("Conversion Calculator") #Title of application
+root.geometry("350x350") #how big the root is
+
+unit_dict = {
+    "degrees Celsius (°C)" : 1.0,
+    "degrees Fahrenheit (°F)" : 1.0,
+    "feet (ft)": 1.0,
+    "inches (inch)": 1.0,
+    "centimeters (cm)": 1.0,
+    "grams (g)": 1.0,
+    "kilograms (kg)": 1.0,
+    "liters (L)": 1.0,
+    "milliliters (mL)": 1.0
+
+} #dictionary for units starting with 1.0
+
+
+length = ["feet (ft)", "inches (inch)", "centimeters (cm)"] #length list
+temperature = ["degrees Celsius (°C)", "degrees Fahrenheit (°F)"] #temperature list
+mass = [ "grams (g)","kilograms (kg)" ] #mass list
+volume = ["liters (L)", "milliliters (mL)"] #volume list
+#pressure = ["hectopascals (hPa)", "millibar (mb)", "inches of Mercury (inHg)"] #pressure list
+#speed = ["meters per second (m/s)", "knots"] #speed list
+
+# Options for drop-down menu
+OPTIONS = ["select units", "degrees Celsius (°C)", "degrees Fahrenheit (°F)", "feet (ft)", "inches (inch)", "centimeters (cm)",  "grams (g)","kilograms (kg)", "liters (L)", "milliliters (mL)"]
+
+
+
+def convert(): #convert function
+    inp = float(inputentry.get()) #converting whatever we input in the input box to output box to float
+    inp_unit = inputopt.get() #get function for inp_unit using inputopt
+    out_unit = outputopt.get()#get function for out_unit using outputopt
+
+    #cons = [inp_unit in length and out_unit in length,
+    #inp_unit in temperature and out_unit in temperature,
+    #inp_unit in pressure and out_unit in pressure,
+    #inp_unit in speed and out_unit in speed] #list of cons
+
+    cons = [inp_unit in length and out_unit in length,
+    inp_unit in temperature and out_unit in temperature,
+    inp_unit in mass and out_unit in mass,
+    inp_unit in volume and out_unit in volume]
+
+    if any(cons): # If both the units are of same type, do the conversion
+        if inp_unit == "degrees Celsius (°C)" and out_unit == "degrees Fahrenheit (°F)":
+            outputentry.delete(0, END) #empties entry in Tkinter
+            outputentry.insert(0, (inp * 1.8) + 32) #computes entry from degrees Celsius to degrees Fahrenheit
+        elif inp_unit == "degrees Fahrenheit (°F)" and out_unit == "degrees Celsius (°C)":
+            outputentry.delete(0, END) #empties entry in Tkinter
+            outputentry.insert(0, (inp - 32) * (5/9)) #computes entry from degrees Fahrenheit to degrees Celsius
+        elif inp_unit == "feet (ft)" and out_unit == "inches (inch)":
+            outputentry.delete(0,END) #empties entry in Tkinter
+            outputentry.insert(0,(inp*12)) #computes entry from feet to inches
+        elif inp_unit == "inches (inch)" and out_unit == "feet (ft)":
+            outputentry.delete(0,END) #empties entry in Tkinter
+            outputentry.insert(0,(inp/12)) #computes entry from inches to feet
+        elif inp_unit == "feet (ft)" and out_unit == "centimeters (cm)":
+            outputentry.delete(0,END) #empties entry in Tkinter
+            outputentry.insert(0,(inp*30.48)) #computes entry from feet to centimeters
+        elif inp_unit == "centimeters (cm)" and out_unit == "feet (ft)":
+            outputentry.delete(0,END) #empties entry in Tkinter
+            outputentry.insert(0,(inp/30.48)) #computes entry from centimeters to feet
+        elif inp_unit == "inches (inch)" and out_unit == "centimeters (cm)":
+            outputentry.delete(0,END) #empties entry in Tkinter
+            outputentry.insert(0,(inp*2.54)) #computes entry from inches to centimeters
+        elif inp_unit == "centimeters (cm)" and out_unit == "inches (inch)":
+            outputentry.delete(0,END) #empties entry in Tkinter
+            outputentry.insert(0,(inp/2.54)) #computes entry from centimeters to inches
+        elif inp_unit == "liters (L)" and out_unit == "milliliters (mL)":
+            outputentry.delete(0,END) #empties entry in Tkinter
+            outputentry.insert(0,(inp*1000)) #computes entry from liters to milliliters
+        elif inp_unit == "milliliters (mL)" and out_unit == "liters (L)":
+            outputentry.delete(0,END) #empties entry in Tkinter
+            outputentry.insert(0,(inp/1000)) #computes entry from milliliters to liters
+        else:
+            outputentry.delete(0, END)
+            outputentry.insert(0, round(inp * unit_dict[inp_unit]/unit_dict[out_unit], 2)) #rounding numbers to two decimal places at most
+
+    else: # Display error if units are of different types
+        outputentry.delete(0, END) #empties entry in Tkinter
+        outputentry.insert(0, "ERROR") #inserting error if both the units are not of same type
+
+inputopt = StringVar() #String variable for inputopt
+inputopt.set(OPTIONS[0]) #setting optionmenu units from unit_dict
+
+outputopt = StringVar() #String variable for outputopt
+outputopt.set(OPTIONS[0]) #setting outputopt units from unit_dict
+
+
+# Widgets
+inputlabel = Label(root, text = "Input") #Entry widget for inputlabel
+inputlabel.grid(row = 3, column = 0, pady = 20) #where inputlabel is placed
+
+
+inputentry = Entry(root, justify = "center", font = "bold") #Entry widget for inputentry
+inputentry.grid(row = 4, column = 0, padx = 35, ipady = 5) #where inputentry is placed
+
+
+inputmenu = OptionMenu(root, inputopt, *OPTIONS) #drop down menu widget for inputmenu
+inputmenu.grid(row = 4, column = 1) #where inputmenu is placed
+inputmenu.config(font = "Arial 10") #inputmenu text font
+
+outputlabel = Label(root, text = "Output") #Label widget for outputlabel
+outputlabel.grid(row = 5, column = 0, pady = 20) #where outputlabel widget is placed
+
+
+outputentry = Entry(root, justify = "center", font = "bold") #Entry widget for outputentry
+outputentry.grid(row = 6, column = 0, padx = 35, ipady = 5) #where outputentry widget is placed
+
+
+outputmenu = OptionMenu(root, outputopt, *OPTIONS) #drop down menu widget for outputmenu
+outputmenu.grid(row = 6, column = 1) #where outputmenu is placed
+outputmenu.config(font = "Arial 10") #outputmenu text font
+
+convertbtn = Button(root, text = "CONVERT", command = convert) #Button widget for convert
+convertbtn.grid(row = 7, column = 0, columnspan = 2, pady = 50) #where convert button is placed
+
+root.mainloop()
